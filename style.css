@@ -399,46 +399,48 @@ section {
   cursor: grabbing;
 }
 
-/* プレビュー再生バー（コンパクト） */
+/* プレビュー再生バー（時間表示 → 再生バー → ボタン／縦幅1/2） */
 #previewPlaybackBar {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 5px 8px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  min-height: 28px;
   background: #f8faff;
 }
 
-.playback-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 #playbackTime {
-  font-size: 0.78rem;
+  flex: 0 0 auto;
+  font-size: 0.74rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#playbackProgress {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 14px;
+  margin: 0;
 }
 
 #previewPlaybackButtons {
   display: flex;
-  gap: 5px;
+  flex: 0 0 auto;
+  gap: 4px;
 }
 
 #previewPlaybackButtons button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  min-height: 28px;
-  padding: 2px;
-  font-size: 0.9rem;
-}
-
-#playbackProgress {
-  height: 18px;
-  margin: 0;
+  width: 28px;
+  min-width: 28px;
+  min-height: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  font-size: 0.78rem;
 }
 
 /* ========================================
