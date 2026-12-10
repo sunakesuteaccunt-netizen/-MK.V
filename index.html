@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>すなけ字幕変換ツール MK.V</title>
+  <title>すなけ字幕変換ツール MK.IV</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <main class="app">
     <header class="app-header">
-      <h1>すなけ字幕変換ツール MK.V</h1>
+      <h1>すなけ字幕変換ツール MK.IV</h1>
       <p>字幕を配置し、音声・動画に合わせて編集できます。</p>
     </header>
 
@@ -170,16 +170,9 @@
           </div>
         </section>
 
-        <!-- プレビュー再生バー（コンパクト化・配置調整可能） -->
+        <!-- プレビュー再生バー（時間表示 → 再生バー → 再生・停止ボタン／縦幅1/2） -->
         <section id="previewPlaybackBar" aria-label="再生操作">
-          <div class="playback-info">
-            <p id="playbackTime">0.0秒 / 0.0秒</p>
-
-            <div id="previewPlaybackButtons">
-              <button id="playButton" type="button" aria-label="再生">▶️</button>
-              <button id="stopButton" type="button" aria-label="停止">⏹️</button>
-            </div>
-          </div>
+          <p id="playbackTime">0.0秒 / 0.0秒</p>
 
           <input
             id="playbackProgress"
@@ -190,6 +183,11 @@
             value="0"
             aria-label="再生位置"
           >
+
+          <div id="previewPlaybackButtons">
+            <button id="playButton" type="button" aria-label="再生">▶️</button>
+            <button id="stopButton" type="button" aria-label="停止">⏹️</button>
+          </div>
         </section>
 
         <!-- 右下：字幕の編集 -->
