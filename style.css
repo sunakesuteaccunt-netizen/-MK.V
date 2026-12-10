@@ -1,6 +1,6 @@
 /* ========================================
    すなけ字幕変換ツール MK.V
-   ① レイアウト変更・リアルタイム反映スタイル
+   最適化版スタイルシート
 ======================================== */
 
 * {
@@ -33,6 +33,10 @@ textarea {
   font: inherit;
 }
 
+/* ========================================
+   フォーム・ボタン共通
+======================================== */
+
 button {
   min-height: 32px;
   padding: 5px 8px;
@@ -56,7 +60,16 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* トグルボタン：OFFは灰色、ONは青色 */
+#clearMediaButton,
+#stopButton {
+  background: #555e6e;
+}
+
+.danger-button {
+  background: #c74343;
+}
+
+/* 文字装飾トグルボタン（OFF：灰色 / ON：青色） */
 .format-toggle-button {
   min-width: 30px;
   min-height: 30px;
@@ -67,10 +80,8 @@ button:disabled {
   font-weight: 700;
 }
 
-.format-toggle-button.is-active,
 .format-toggle-button[aria-pressed="true"] {
   background: #3268d8;
-  color: #ffffff;
 }
 
 #italicToggleButton {
@@ -166,7 +177,7 @@ h3 {
 }
 
 /* ========================================
-   全体構成
+   全体レイアウト
 ======================================== */
 
 .app {
@@ -208,26 +219,6 @@ section {
   box-shadow: 0 1px 3px rgba(20, 30, 50, 0.05);
 }
 
-#clearMediaButton,
-#stopButton,
-.danger-button {
-  background: #555e6e;
-}
-
-.danger-button {
-  background: #c74343;
-}
-
-#audioPlayer {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-}
-
-#audioPlayer[hidden] {
-  display: none;
-}
-
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -264,6 +255,16 @@ section {
   color: #4b5565;
 }
 
+#audioPlayer {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+#audioPlayer[hidden] {
+  display: none;
+}
+
 #layerControls {
   display: flex;
   flex-direction: column;
@@ -281,20 +282,25 @@ section {
   -webkit-overflow-scrolling: touch;
 }
 
-.layer-list-item {
+.layer-list-item,
+.text-list-item {
   display: flex;
   align-items: center;
   gap: 5px;
   width: 100%;
   min-width: 0;
-  padding: 5px 6px;
   border: 1px solid #dce1e9;
-  border-radius: 7px;
   background: #f8faff;
   color: #252a34;
 }
 
-.layer-list-item.selected {
+.layer-list-item {
+  padding: 5px 6px;
+  border-radius: 7px;
+}
+
+.layer-list-item.selected,
+.text-list-item.selected {
   border: 2px solid #3268d8;
   background: #eaf1ff;
 }
@@ -399,13 +405,13 @@ section {
   cursor: grabbing;
 }
 
-/* プレビュー再生バー（時間表示 → 再生バー → ボタン／縦幅1/2） */
+/* プレビュー再生バー（時間表示 → 再生バー → ボタン／1行コンパクト） */
 #previewPlaybackBar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 8px;
   min-height: 28px;
+  padding: 3px 8px;
   background: #f8faff;
 }
 
@@ -436,8 +442,8 @@ section {
   justify-content: center;
   width: 28px;
   min-width: 28px;
-  min-height: 22px;
   height: 22px;
+  min-height: 22px;
   padding: 0;
   border-radius: 5px;
   font-size: 0.78rem;
@@ -600,21 +606,8 @@ section {
 }
 
 .text-list-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
   padding: 4px 6px;
-  border: 1px solid #dce1e9;
   border-radius: 6px;
-  background: #f8faff;
-  color: #252a34;
-}
-
-.text-list-item.selected {
-  border: 2px solid #3268d8;
-  background: #eaf1ff;
 }
 
 .text-list-item button {
@@ -624,28 +617,4 @@ section {
   font-size: 0.72rem;
 }
 
-.text-list-item.dragging,
-.layer-list-item.dragging {
-  z-index: 10;
-  opacity: 0.95;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  transition: none !important;
-}
-
-/* ステータス */
-#status {
-  padding: 6px 8px;
-  background: #ffffff;
-  border: 1px solid #dce1e9;
-  border-radius: 7px;
-  font-size: 0.76rem;
-}
-
-/* 縦向き・狭い画面 */
-@media (max-width: 759px), (orientation: portrait) {
-  .workspace,
-  .editor-layout,
-  .style-font-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+.text-list-
