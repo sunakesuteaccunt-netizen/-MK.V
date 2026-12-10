@@ -1,5 +1,649 @@
-html {
+/* ========================================
+   すなけ字幕変換ツール MK.V
+   ① レイアウト変更・リアルタイム反映スタイル
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    "Noto Sans JP", sans-serif;
+  color: #252a34;
+  background: #edf0f5;
+  line-height: 1.4;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 6px;
+  background: #edf0f5;
+  color: #252a34;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #3268d8;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+button:active {
+  opacity: 0.85;
+}
+
+button:disabled {
+  background: #aeb7c6;
+  cursor: not-allowed;
+}
+
+/* トグルボタン：OFFは灰色、ONは青色 */
+.format-toggle-button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 4px 7px;
+  background: #8c96a8;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.format-toggle-button.is-active,
+.format-toggle-button[aria-pressed="true"] {
+  background: #3268d8;
+  color: #ffffff;
+}
+
+#italicToggleButton {
+  font-style: italic;
+}
+
+#underlineToggleButton {
+  text-decoration: underline;
+}
+
+#strikeToggleButton {
+  text-decoration: line-through;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 1px solid #b9c2d0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #252a34;
+  font-size: 0.8rem;
+}
+
+input[type="file"] {
+  height: auto;
+  padding: 4px;
+  font-size: 0.74rem;
+}
+
+input[type="color"] {
+  width: 40px;
+  min-width: 40px;
+  height: 28px;
+  padding: 2px;
+}
+
+input[type="range"] {
+  padding: 0;
+  accent-color: #3268d8;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #6b9cff;
+  outline-offset: 1px;
+}
+
+textarea {
+  min-height: 52px;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin: 2px 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 0.92rem;
+}
+
+h3 {
+  font-size: 0.84rem;
+}
+
+.help-text {
+  color: #687386;
+  font-size: 0.72rem;
+}
+
+/* ========================================
+   全体構成
+======================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.app-header p {
+  margin-top: 2px;
+  color: #687386;
+  font-size: 0.78rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.75fr) minmax(0, 2fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.left-panel,
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+section {
+  min-width: 0;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #dce1e9;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(20, 30, 50, 0.05);
+}
+
+#clearMediaButton,
+#stopButton,
+.danger-button {
+  background: #555e6e;
+}
+
+.danger-button {
+  background: #c74343;
+}
+
+#audioPlayer {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+#audioPlayer[hidden] {
+  display: none;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.button-row button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.panel-heading,
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.panel-heading button,
+.card-heading button {
+  flex: 0 0 auto;
+}
+
+/* ========================================
+   左パネル：メディア・書き出し・作品・表示時間・レイヤー
+======================================== */
+
+.compact-panel p {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: #4b5565;
+}
+
+#layerControls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#layerList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.layer-list-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid #dce1e9;
+  border-radius: 7px;
+  background: #f8faff;
+  color: #252a34;
+}
+
+.layer-list-item.selected {
+  border: 2px solid #3268d8;
+  background: #eaf1ff;
+}
+
+.layer-list-item button {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 3px 6px;
+  font-size: 0.72rem;
+}
+
+.layer-drag-handle,
+.text-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px 5px;
+  color: #555e6e;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* ========================================
+   右パネル：プレビュー・再生バー・字幕編集
+======================================== */
+
+#editorControls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  min-height: 160px;
+  overflow: hidden;
+  border: 2px solid #9ca8b9;
+  border-radius: 7px;
+  background: #20242c;
+  isolation: isolate;
+}
+
+#videoPreview {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
   height: 100%;
-  background: 50% 50% no-repeat
-    url('data:image/svg+xml,<svg viewBox="-20 -5 60 40" width="140" xmlns="http://www.w3.org/2000/svg" opacity="0.2"><path d="M1 8l11-7 11 7v8l-11 7-11-7zm0 0l11 8 11-8m0 8L12 8 1 16M12 1v7m0 8v7" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/><text x="-12" y="32" font-size="5" font-family="monospace" fill="currentColor">Built on CodePen</text></svg>');
+  object-fit: contain;
+  background: #20242c;
+}
+
+#videoPreview[hidden] {
+  display: none;
+}
+
+#previewGuide {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 90%;
+  color: #c4cbd6;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.draggable-text {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre;
+  text-shadow:
+    -1px -1px 2px #000000,
+     1px -1px 2px #000000,
+    -1px  1px 2px #000000,
+     1px  1px 2px #000000;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.draggable-text.selected {
+  outline: 2px dashed #72a5ff;
+  outline-offset: 4px;
+}
+
+.draggable-text:active {
+  cursor: grabbing;
+}
+
+/* プレビュー再生バー（コンパクト） */
+#previewPlaybackBar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  background: #f8faff;
+}
+
+.playback-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#playbackTime {
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#previewPlaybackButtons {
+  display: flex;
+  gap: 5px;
+}
+
+#previewPlaybackButtons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  min-height: 28px;
+  padding: 2px;
+  font-size: 0.9rem;
+}
+
+#playbackProgress {
+  height: 18px;
+  margin: 0;
+}
+
+/* ========================================
+   字幕編集エリア
+======================================== */
+
+#subtitleEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.editor-toolbar .button-row {
+  flex: 1 1 200px;
+}
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 6px;
+  align-items: start;
+}
+
+.editor-left-column,
+.editor-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.editor-card {
+  padding: 7px;
+  background: #fbfcff;
+  border: 1px solid #e0e5ed;
+  border-radius: 7px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.field-grid > div {
+  min-width: 0;
+}
+
+/* 数値入力欄＋矢印ボタン */
+.number-input-with-arrows {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.number-input-with-arrows input[type="number"] {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.number-arrow-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.number-arrow-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  min-height: 30px;
+  padding: 2px;
+  font-size: 0.66rem;
+}
+
+/* コンパクト数値欄（サイズ・fs） */
+.compact-number-input {
+  max-width: 4.5rem;
+}
+
+.style-font-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 6px;
+}
+
+.style-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+}
+
+#fontColorValue {
+  font-family: monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.font-controls-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fs-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fs-field label {
+  margin: 0;
+}
+
+.fs-field select {
+  width: 4.2rem;
+}
+
+.format-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* このレイヤーの文章一覧（スクロール式） */
+#textList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.text-list-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #dce1e9;
+  border-radius: 6px;
+  background: #f8faff;
+  color: #252a34;
+}
+
+.text-list-item.selected {
+  border: 2px solid #3268d8;
+  background: #eaf1ff;
+}
+
+.text-list-item button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+}
+
+.text-list-item.dragging,
+.layer-list-item.dragging {
+  z-index: 10;
+  opacity: 0.95;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transition: none !important;
+}
+
+/* ステータス */
+#status {
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid #dce1e9;
+  border-radius: 7px;
+  font-size: 0.76rem;
+}
+
+/* 縦向き・狭い画面 */
+@media (max-width: 759px), (orientation: portrait) {
+  .workspace,
+  .editor-layout,
+  .style-font-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
